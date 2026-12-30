@@ -1,0 +1,229 @@
+/* Hoja compartida: también la usa la pantalla de usuarios. */
+h1 {
+  text-align: center;
+  font-weight: 500;
+  font-size: 2.6rem;
+  letter-spacing: 0.5px;
+  margin: 10px 0 14px;
+}
+
+.rejilla {
+  display: grid;
+  gap: 22px 26px;
+  margin-bottom: 22px;
+
+  &.dos {
+    grid-template-columns: 1fr 1fr;
+  }
+  &.tres {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  &.ultima {
+    grid-template-columns: 1fr 1fr 0.5fr;
+  }
+}
+
+.campo {
+  align-items: flex-start;
+
+  > label {
+    padding-top: 5px;
+  }
+}
+
+.col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+
+  .nota-obligatorios {
+    margin-right: auto;
+  }
+}
+
+.conteo {
+  margin: 0;
+}
+
+.tabla-scroll {
+  overflow-x: auto;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .campo > label {
+    padding-top: 13px; /* centrada con la caja de 44px */
+  }
+}
+
+@media (max-width: 900px) {
+  .rejilla {
+    gap: 18px 20px;
+    margin-bottom: 18px;
+
+    &.dos,
+    &.ultima {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+    &.tres {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  /* etiqueta arriba de la caja */
+  .campo {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    font-size: 0.95rem;
+
+    > label {
+      padding-top: 0;
+      white-space: normal;
+    }
+  }
+  .col {
+    flex: none;
+  }
+}
+
+@media (max-width: 700px) {
+  h1 {
+    font-size: 1.7rem;
+    margin: 20px 0 14px;
+  }
+  .rejilla.dos,
+  .rejilla.tres,
+  .rejilla.ultima {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Tabla con búsqueda y modal ---------- */
+.herramientas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0 16px;
+
+  .btn {
+    white-space: nowrap;
+  }
+}
+
+.busqueda {
+  max-width: 420px;
+  min-height: 36px;
+}
+
+.aviso {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.orden {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+.flecha {
+  display: inline-block;
+  width: 1em;
+  font-size: 0.7em;
+}
+
+.vacia {
+  text-align: center;
+  padding: 24px 10px;
+}
+
+.pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 0.95rem;
+}
+
+.paginador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dialogo {
+  width: min(860px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 26px 50px 30px;
+  border-width: 2.5px;
+  color: inherit;
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin: 0 0 24px 6px;
+  }
+}
+
+@media (max-width: 900px) {
+  .dialogo {
+    padding: 24px;
+
+    h2 {
+      margin-left: 0;
+    }
+  }
+  /* el aviso de tabla vacía no lleva título de columna */
+  .tabla td.vacia {
+    display: block;
+
+    &::before {
+      content: none;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .dialogo {
+    padding: 20px;
+  }
+  .dialogo .acciones {
+    flex-wrap: wrap;
+
+    .nota-obligatorios {
+      flex-basis: 100%;
+    }
+    .btn {
+      flex: 1;
+    }
+  }
+  .pie {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

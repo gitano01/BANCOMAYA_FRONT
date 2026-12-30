@@ -1,0 +1,159 @@
+<section class="contenedor">
+  <h1>GESTIÓN DE EMPLEADOS</h1>
+
+  <div class="herramientas">
+    <input
+      type="search"
+      class="control busqueda"
+      placeholder="Buscar empleado…"
+      aria-label="Buscar en la tabla de empleados"
+      [value]="busqueda()"
+      (input)="filtrar($event)"
+    />
+    <button type="button" class="btn" (click)="abrirAlta()">Agregar +</button>
+  </div>
+
+  @if (errorLista()) {
+    <div class="alerta-error aviso" role="alert">
+      {{ errorLista() }}
+      <button type="button" class="btn btn-chico" (click)="cargar()">Reintentar</button>
+    </div>
+  }
+
+  <div class="tabla-scroll" [attr.aria-busy]="cargando()">
+    <table class="tabla">
+      <thead>
+        <tr>
+          @for (c of columnas; track c.clave) {
+            <th [attr.aria-sort]="ariaOrden(c.clave)">
+              <button type="button" class="orden" (click)="ordenar(c.clave)">
+                {{ c.titulo }}
+                <span class="flecha" aria-hidden="true">{{ orden().clave === c.clave ? (orden().asc ? '▲' : '▼') : '' }}</span>
+              </button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of filasPagina(); track f.id) {
+          <tr>
+            <td data-titulo="#">{{ f.id }}</td>
+            <td data-titulo="Nombre">{{ f.nombre }}</td>
+            <td data-titulo="Sucursal">{{ f.sucursal }}</td>
+            <td data-titulo="Departamento">{{ f.departamento }}</td>
+            <td data-titulo="Correo">{{ f.correo }}</td>
+            <td data-titulo="Teléfono">{{ f.telefono }}</td>
+            <td data-titulo="Alta">{{ f.altaTexto }}</td>
+            <td data-titulo="Estatus"><span class="etiqueta-estatus" [class]="f.estatus">{{ f.estatus }}</span></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="vacia" [attr.colspan]="columnas.length">
+              @if (cargando()) {
+                Cargando empleados…
+              } @else if (busqueda().trim()) {
+                No se encontraron empleados con esa búsqueda.
+              } @else {
+                No hay empleados para mostrar.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pie">
+    <p class="conteo" role="status">{{ filasFiltradas().length }} empleado(s)</p>
+    @if (totalPaginas() > 1) {
+      <nav class="paginador" aria-label="Paginación de empleados">
+        <button type="button" class="btn btn-chico" [disabled]="paginaActual() === 1" (click)="pagina.set(paginaActual() - 1)">Anterior</button>
+        <span>Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
+        <button type="button" class="btn btn-chico" [disabled]="paginaActual() === totalPaginas()" (click)="pagina.set(paginaActual() + 1)">Siguiente</button>
+      </nav>
+    }
+  </div>
+</section>
+
+<!-- ======================= AGREGAR EMPLEADO ======================= -->
+<dialog #dialogoAlta class="tarjeta dialogo" aria-labelledby="titulo-alta" (cancel)="alCancelar($event)">
+  @let fa = formAlta.controls;
+  <form [formGroup]="formAlta" (ngSubmit)="registrar()" novalidate>
+    <h2 id="titulo-alta">CAPTURE LA INFORMACIÓN DEL EMPLEADO</h2>
+
+    <div class="rejilla dos">
+      <div class="campo"><label for="ap" class="req">Apellido Paterno</label>
+        <div class="col"><input id="ap" class="control" autofocus formControlName="apellidoPaterno" [maxlength]="lim.apellido" />
+          <app-error-campo [control]="fa.apellidoPaterno" /></div></div>
+      <div class="campo"><label for="am">Apellido Materno</label>
+        <div class="col"><input id="am" class="control" formControlName="apellidoMaterno" [maxlength]="lim.apellido" />
+          <app-error-campo [control]="fa.apellidoMaterno" /></div></div>
+
+      <div class="campo"><label for="nom" class="req">Nombre(s)</label>
+        <div class="col"><input id="nom" class="control" formControlName="nombre" [maxlength]="lim.nombre" />
+          <app-error-campo [control]="fa.nombre" /></div></div>
+      <div class="campo"><label for="dir">Dirección</label>
+        <div class="col"><input id="dir" class="control" formControlName="direccion" [maxlength]="lim.direccion" />
+          <app-error-campo [control]="fa.direccion" /></div></div>
+
+      <div class="campo"><label for="col">Colonia</label>
+        <div class="col"><input id="col" class="control" formControlName="colonia" [maxlength]="lim.colonia" />
+          <app-error-campo [control]="fa.colonia" /></div></div>
+      <div class="campo"><label for="cd">Ciudad</label>
+        <div class="col"><input id="cd" class="control" formControlName="ciudad" [maxlength]="lim.ciudad" />
+          <app-error-campo [control]="fa.ciudad" /></div></div>
+    </div>
+
+    <div class="rejilla tres">
+      <div class="campo"><label for="edo">Estado</label>
+        <div class="col"><select id="edo" class="control" formControlName="estado">
+          <option value=""></option>
+          @for (e of estados$ | async; track e) { <option [value]="e">{{ e }}</option> }
+        </select></div></div>
+      <div class="campo"><label for="cp">Código Postal</label>
+        <div class="col"><input id="cp" class="control" formControlName="codigoPostal" inputmode="numeric" [maxlength]="lim.codigoPostal" />
+          <app-error-campo [control]="fa.codigoPostal" /></div></div>
+      <div class="campo"><label for="tel">Teléfono</label>
+        <div class="col"><input id="tel" class="control" formControlName="telefono" inputmode="tel" [maxlength]="lim.telefono" />
+          <app-error-campo [control]="fa.telefono" /></div></div>
+    </div>
+
+    <div class="rejilla dos">
+      <div class="campo"><label for="mail">Correo Electrónico</label>
+        <div class="col"><input id="mail" class="control" type="email" formControlName="correoElectronico" [maxlength]="lim.correo" />
+          <app-error-campo [control]="fa.correoElectronico" /></div></div>
+      <div class="campo"><label for="dep" class="req">Departamento</label>
+        <div class="col"><select id="dep" class="control" formControlName="departamento">
+          <option value="" disabled></option>
+          @for (d of departamentos$ | async; track d) { <option [value]="d">{{ d }}</option> }
+        </select>
+          <app-error-campo [control]="fa.departamento" mensaje="Seleccione un departamento" /></div></div>
+    </div>
+
+    <div class="rejilla ultima">
+      <div class="campo"><label for="est" class="req">Estatus</label>
+        <div class="col"><select id="est" class="control" formControlName="estatus">
+          @for (s of estatus; track s) { <option [value]="s">{{ s }}</option> }
+        </select>
+          <app-error-campo [control]="fa.estatus" mensaje="Seleccione un estatus" /></div></div>
+      <div class="campo"><label for="suc" class="req">Sucursal</label>
+        <div class="col"><select id="suc" class="control" formControlName="sucursalId">
+          <option [ngValue]="0" disabled></option>
+          @for (s of sucursales$ | async; track s.idSucursal) { <option [ngValue]="s.idSucursal">{{ s.nombre }}</option> }
+        </select>
+          <app-error-campo [control]="fa.sucursalId" mensaje="Seleccione una sucursal" /></div></div>
+    </div>
+
+    @if (errorAlta()) { <div class="alerta-error" role="alert">{{ errorAlta() }}</div> }
+
+    <div class="acciones">
+      <p class="nota-obligatorios">Campos obligatorios</p>
+      <button type="button" class="btn btn-negro" [disabled]="guardando()" (click)="dialogoAlta.close()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="guardando()">{{ guardando() ? 'Registrando…' : 'Registrar' }}</button>
+    </div>
+  </form>
+</dialog>
+
+@if (altaExitosa()) {
+  <app-modal-exito mensaje="El empleado ha sido registrado exitosamente" (aceptar)="altaExitosa.set(false)" />
+}

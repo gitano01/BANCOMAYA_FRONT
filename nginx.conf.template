@@ -1,0 +1,29 @@
+# AUTENTICACION, CLIENTES y USUARIOS (host:puerto) llegan como variables de entorno.
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    # DNS de Docker: así encuentra los backends aunque se reemplacen sus contenedores
+    resolver 127.0.0.11 valid=5s;
+
+    location /bancoMaya/api/v1/getAccessToken {
+        set $destino http://${AUTENTICACION};
+        proxy_pass $destino;
+        proxy_set_header Host $http_host;
+    }
+    location /bancoMaya/api/v1/clientes {
+        set $destino http://${CLIENTES};
+        proxy_pass $destino;
+        proxy_set_header Host $http_host;
+    }
+    location /bancoMaya/api/v1/usuarios {
+        set $destino http://${USUARIOS};
+        proxy_pass $destino;
+        proxy_set_header Host $http_host;
+    }
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+    location / {
+        try_files $uri /index.html;
+    }
+}

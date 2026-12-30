@@ -1,0 +1,225 @@
+<section class="contenedor pagina">
+  <div class="arriba">
+    <button type="button" class="btn btn-negro cancelar" (click)="cancelar()">Cancelar</button>
+  </div>
+
+  <h1>Regístrese</h1>
+
+  <!-- Indicador de pasos -->
+  <ol class="pasos" aria-label="Pasos del registro">
+    @for (p of pasos; track p.numero; let ultimo = $last) {
+      <li class="paso" [class.activo]="paso() >= p.numero" [attr.aria-current]="paso() === p.numero ? 'step' : null">
+        <span class="circulo">{{ p.numero }}</span>
+        <span class="titulo-paso" [class.actual]="paso() === p.numero || paso() > p.numero">{{ p.titulo }}</span>
+      </li>
+      @if (!ultimo) {
+        <li class="linea" aria-hidden="true">
+          <span class="relleno" [style.width.%]="progresoLinea(p.numero)"></span>
+        </li>
+      }
+    }
+  </ol>
+
+  @switch (paso()) {
+    <!-- ================= PASO 1 ================= -->
+    @case (1) {
+      <p class="instruccion">Escriba sus datos personales para comenzar el proceso de registro.</p>
+
+      @let dp = datosPersonales.controls;
+      <form class="tarjeta formulario" [formGroup]="datosPersonales" (ngSubmit)="siguiente()" novalidate>
+        <div class="fila tres">
+          <div class="campo">
+            <label for="nombre" class="req">Nombre(s)</label>
+            <div class="col"><input id="nombre" class="control" formControlName="nombre" autocomplete="given-name" [maxlength]="lim.nombre" />
+              <app-error-campo [control]="dp.nombre" /></div>
+          </div>
+          <div class="campo">
+            <label for="ap" class="req">Apellido paterno</label>
+            <div class="col"><input id="ap" class="control" formControlName="apellidoPaterno" [maxlength]="lim.apellido" />
+              <app-error-campo [control]="dp.apellidoPaterno" /></div>
+          </div>
+          <div class="campo">
+            <label for="am">Apellido materno</label>
+            <div class="col"><input id="am" class="control" formControlName="apellidoMaterno" [maxlength]="lim.apellido" />
+              <app-error-campo [control]="dp.apellidoMaterno" /></div>
+          </div>
+        </div>
+
+        <div class="fila dos">
+          <div class="campo">
+            <label for="dir" class="req">Dirección</label>
+            <div class="col"><input id="dir" class="control" formControlName="direccion" autocomplete="street-address" [maxlength]="lim.direccion" />
+              <app-error-campo [control]="dp.direccion" /></div>
+          </div>
+          <div class="campo">
+            <label for="col" class="req">Colonia</label>
+            <div class="col"><input id="col" class="control" formControlName="colonia" [maxlength]="lim.colonia" />
+              <app-error-campo [control]="dp.colonia" /></div>
+          </div>
+        </div>
+
+        <div class="fila tres">
+          <div class="campo">
+            <label for="mun" class="req">Localidad/Municipio</label>
+            <div class="col"><input id="mun" class="control" formControlName="municipio" [maxlength]="lim.municipio" />
+              <app-error-campo [control]="dp.municipio" /></div>
+          </div>
+          <div class="campo">
+            <label for="edo" class="req">Estado</label>
+            <div class="col">
+              <select id="edo" class="control" formControlName="estado">
+                <option value="" disabled></option>
+                @for (e of estados$ | async; track e) { <option [value]="e">{{ e }}</option> }
+              </select>
+              <app-error-campo [control]="dp.estado" mensaje="Seleccione un estado" />
+            </div>
+          </div>
+          <div class="campo">
+            <label for="cp" class="req">Código postal</label>
+            <div class="col"><input id="cp" class="control" formControlName="codigoPostal" inputmode="numeric" [maxlength]="lim.codigoPostal" autocomplete="postal-code" />
+              <app-error-campo [control]="dp.codigoPostal" /></div>
+          </div>
+        </div>
+
+        <div class="fila contacto">
+          <div class="campo">
+            <label for="tel" class="req">Teléfono</label>
+            <div class="col"><input id="tel" class="control" formControlName="telefono" inputmode="tel" [maxlength]="lim.telefono" autocomplete="tel-national" />
+              <app-error-campo [control]="dp.telefono" /></div>
+          </div>
+          <div class="campo">
+            <label for="correo" class="req">Correo electrónico</label>
+            <div class="col"><input id="correo" class="control" type="email" formControlName="correoElectronico" autocomplete="email" [maxlength]="lim.correo" />
+              <app-error-campo [control]="dp.correoElectronico" /></div>
+          </div>
+        </div>
+
+        <div class="acciones">
+          <p class="nota-obligatorios">Campos obligatorios</p>
+          <button type="submit" class="btn">Siguiente</button>
+        </div>
+      </form>
+    }
+
+    <!-- ================= PASO 2 ================= -->
+    @case (2) {
+      <p class="instruccion">Cree sus credenciales que serán utilizadas para el inicio de sesión en su cuenta.</p>
+
+      @let cr = credenciales.controls;
+      <form class="tarjeta formulario credenciales" [formGroup]="credenciales" (ngSubmit)="siguiente()" novalidate>
+        <div class="campo-cred">
+          <label for="usr" class="req">Nombre de usuario</label>
+          <div class="col">
+            <input id="usr" class="control" formControlName="usuario" autocomplete="username" [maxlength]="lim.usuarioMax" />
+            @if (!(cr.usuario.touched && cr.usuario.invalid)) {
+              <span class="ayuda">De {{ lim.usuarioMin }} a {{ lim.usuarioMax }} caracteres: letras, números, punto o guion bajo</span>
+            }
+            <app-error-campo [control]="cr.usuario" />
+          </div>
+        </div>
+
+        <div class="campo-cred">
+          <label for="pwd" class="req">Contraseña</label>
+          <div class="col">
+            <div class="con-ojo">
+              <input id="pwd" class="control" [type]="verContrasena() ? 'text' : 'password'" formControlName="contrasena" autocomplete="new-password" [maxlength]="lim.contrasenaMax" />
+              <button type="button" class="ojo" (click)="verContrasena.set(!verContrasena())" [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                <app-icono [nombre]="verContrasena() ? 'ojo-cerrado' : 'ojo'" [tamano]="14" />
+              </button>
+            </div>
+            @if (!(cr.contrasena.touched && cr.contrasena.invalid)) {
+              <span class="ayuda">Debe contener al menos {{ lim.contrasenaMin }} caracteres</span>
+            }
+            <app-error-campo [control]="cr.contrasena" />
+          </div>
+        </div>
+
+        <div class="campo-cred">
+          <label for="pwd2" class="req">Confirme contraseña</label>
+          <div class="col">
+            <div class="con-ojo">
+              <input id="pwd2" class="control" [type]="verConfirmacion() ? 'text' : 'password'" formControlName="confirmacion" autocomplete="new-password" [maxlength]="lim.contrasenaMax" />
+              <button type="button" class="ojo" (click)="verConfirmacion.set(!verConfirmacion())" [attr.aria-label]="verConfirmacion() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                <app-icono [nombre]="verConfirmacion() ? 'ojo-cerrado' : 'ojo'" [tamano]="14" />
+              </button>
+            </div>
+            <app-error-campo [control]="cr.confirmacion" />
+            @if (credenciales.hasError('noCoinciden') && cr.confirmacion.touched) {
+              <span class="error" role="alert">Las contraseñas no coinciden</span>
+            }
+          </div>
+        </div>
+
+        <div class="campo-cred">
+          <label for="mail2" class="req">Correo electrónico</label>
+          <div class="col">
+            <input id="mail2" class="control" type="email" formControlName="correoElectronico" autocomplete="email" [maxlength]="lim.correo" />
+            @if (!(cr.correoElectronico.touched && cr.correoElectronico.invalid)) {
+              <span class="ayuda">
+                Se usará para enviar un enlace para recuperación de la cuenta en caso que olvides la contraseña de acceso a tu cuenta
+              </span>
+            }
+            <app-error-campo [control]="cr.correoElectronico" />
+          </div>
+        </div>
+
+        <div class="acciones">
+          <p class="nota-obligatorios">Campos obligatorios</p>
+          <button type="button" class="btn" (click)="atras()">Atrás</button>
+          <button type="submit" class="btn">Siguiente</button>
+        </div>
+      </form>
+    }
+
+    <!-- ================= PASO 3 ================= -->
+    @case (3) {
+      <p class="instruccion">
+        Verifique que la información que se muestra a continuación es correcta y haga clic en finalizar para crear su
+        cuenta, de lo contrario, ingrese la información correcta.
+      </p>
+
+      @let dp = datosPersonales.getRawValue();
+      @let cr = credenciales.getRawValue();
+
+      <div class="resumen">
+        <div class="bloque tarjeta">
+          <h2>INFORMACIÓN PERSONAL</h2>
+          <dl>
+            <div><dt>Nombre:</dt><dd>{{ dp.nombre }} {{ dp.apellidoPaterno }} {{ dp.apellidoMaterno }}</dd></div>
+            <div><dt>Dirección:</dt><dd>{{ dp.direccion }}</dd></div>
+            <div><dt>Colonia:</dt><dd>{{ dp.colonia }}</dd></div>
+            <div><dt>Localidad o municipio:</dt><dd>{{ dp.municipio }}</dd></div>
+            <div><dt>Estado:</dt><dd>{{ dp.estado }}</dd></div>
+            <div><dt>Código postal:</dt><dd>{{ dp.codigoPostal }}</dd></div>
+            <div><dt>Teléfono:</dt><dd>{{ dp.telefono }}</dd></div>
+            <div><dt>Correo electrónico:</dt><dd>{{ dp.correoElectronico }}</dd></div>
+          </dl>
+          <button type="button" class="btn btn-chico" (click)="corregir(1)">Corregir</button>
+        </div>
+
+        <div class="bloque tarjeta">
+          <h2>INFORMACIÓN DE LA CUENTA</h2>
+          <dl>
+            <div><dt>Nombre de usuario:</dt><dd>{{ cr.usuario }}</dd></div>
+            <div><dt>Correo electrónico:</dt><dd>{{ cr.correoElectronico }}</dd></div>
+          </dl>
+          <button type="button" class="btn btn-chico" (click)="corregir(2)">Corregir</button>
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="alerta-error finalizar-error" role="alert">{{ error() }}</div>
+      }
+
+      <div class="acciones finalizar">
+        <button type="button" class="btn" (click)="finalizar()" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Finalizar' }}
+        </button>
+      </div>
+    }
+  }
+</section>
+
+@if (registrado()) {
+  <app-modal-exito mensaje="Su cuenta ha sido creada exitosamente" (aceptar)="aceptarRegistro()" />
+}

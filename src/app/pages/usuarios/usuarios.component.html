@@ -1,0 +1,167 @@
+<section class="contenedor">
+  <h1>GESTIÓN DE USUARIOS</h1>
+
+  <div class="herramientas">
+    <input
+      type="search"
+      class="control busqueda"
+      placeholder="Buscar por nombre, usuario o correo…"
+      aria-label="Buscar en la tabla de usuarios"
+      maxlength="250"
+      (input)="escribir($event)"
+    />
+    <select class="control filtro" aria-label="Filtrar por rol" (change)="filtrar('rol', $event)">
+      <option value="">Todos los roles</option>
+      @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+    </select>
+    <select class="control filtro" aria-label="Filtrar por estatus" (change)="filtrar('estatus', $event)">
+      <option value="">Todos los estatus</option>
+      @for (s of estatus; track s) { <option [value]="s">{{ s }}</option> }
+    </select>
+    <button type="button" class="btn agregar" [disabled]="simulada()" (click)="nuevo()">Agregar +</button>
+  </div>
+
+  @if (simulada()) {
+    <div class="alerta-error aviso" role="alert">Este módulo usa datos reales: entra con un usuario ADMIN de la base, no con el de simulación.</div>
+  }
+
+  @if (errorConsulta()) {
+    <div class="alerta-error aviso" role="alert">
+      {{ errorConsulta() }}
+      <button type="button" class="btn btn-chico" (click)="irA(resultados()?.pagina ?? 0)">Actualizar</button>
+    </div>
+  }
+
+  <div class="tabla-scroll" [attr.aria-busy]="buscando()">
+    <table class="tabla">
+      <thead>
+        <tr><th>#</th><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Último inicio</th><th>Estatus</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        @for (u of resultados()?.usuarios; track u.idUsuario) {
+          <tr>
+            <td data-titulo="#">{{ u.idUsuario }}</td>
+            <td data-titulo="Usuario">{{ u.usuario }}</td>
+            <td data-titulo="Nombre">{{ u.nombre }}</td>
+            <td data-titulo="Correo">{{ u.correoElectronico }}</td>
+            <td data-titulo="Rol">{{ u.rol }}</td>
+            <td data-titulo="Último inicio">{{ u.ultimoInicioSesion ? (u.ultimoInicioSesion | date: 'dd/MM/yyyy HH:mm') : 'Nunca' }}</td>
+            <td data-titulo="Estatus">
+              @if (esPropio(u)) {
+                <span class="etiqueta-estatus" [class]="u.estatus">{{ u.estatus }}</span>
+              } @else {
+                <select class="control estatus" [attr.aria-label]="'Estatus de ' + u.usuario" (change)="cambiarEstatus(u, $event)">
+                  @for (s of estatus; track s) { <option [value]="s" [selected]="s === u.estatus">{{ s }}</option> }
+                </select>
+              }
+            </td>
+            <td data-titulo="Acciones" class="botones">
+              <button type="button" class="btn btn-chico" (click)="editar(u)">Modificar</button>
+              <button type="button" class="btn btn-chico btn-negro" (click)="abrirContrasena(u)">Contraseña</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="vacia" colspan="8">
+              @if (buscando()) {
+                Cargando usuarios…
+              } @else if (hayFiltro()) {
+                No se encontraron usuarios con esa búsqueda.
+              } @else {
+                No hay usuarios para mostrar.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (resultados(); as r) {
+    <div class="pie">
+      <p class="conteo" role="status">{{ r.total }} usuario(s)</p>
+      @if (paginas() > 1) {
+        <nav class="paginador" aria-label="Paginación de usuarios">
+          <button type="button" class="btn btn-chico" [disabled]="r.pagina === 0 || buscando()" (click)="irA(r.pagina - 1)">Anterior</button>
+          <span>Página {{ r.pagina + 1 }} de {{ paginas() }}</span>
+          <button type="button" class="btn btn-chico" [disabled]="r.pagina + 1 >= paginas() || buscando()" (click)="irA(r.pagina + 1)">Siguiente</button>
+        </nav>
+      }
+    </div>
+  }
+</section>
+
+<!-- ======================= AGREGAR / MODIFICAR USUARIO ======================= -->
+<dialog #dialogoFormulario class="tarjeta dialogo" aria-labelledby="titulo-formulario" (cancel)="alCancelar($event)">
+  @let f = form.controls;
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate autocomplete="off">
+    <h2 id="titulo-formulario">{{ editando() ? 'MODIFIQUE LA INFORMACIÓN DEL USUARIO' : 'CAPTURE LA INFORMACIÓN DEL USUARIO' }}</h2>
+
+    <div class="rejilla dos">
+      <div class="campo"><label for="rol" class="req">Rol</label>
+        <div class="col"><select id="rol" class="control" autofocus formControlName="rol">
+          @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+        </select>
+          <app-error-campo [control]="f.rol" /></div></div>
+      <div class="campo"><label for="per" [class.req]="rol() !== 'ADMIN'">{{ rol() === 'CLIENTE' ? 'Cliente' : 'Empleado' }}</label>
+        <div class="col"><select id="per" class="control" formControlName="idPersona">
+          <option [ngValue]="0">{{ cargandoPersonas() ? 'Cargando…' : rol() === 'ADMIN' ? 'Ninguno' : '' }}</option>
+          @for (p of personas(); track p.id) { <option [ngValue]="p.id">{{ p.nombre }}</option> }
+        </select>
+          <app-error-campo [control]="f.idPersona" />
+          @if (!cargandoPersonas() && !personas().length && rol() !== 'ADMIN') {
+            <span class="ayuda">Todos los {{ rol() === 'CLIENTE' ? 'clientes' : 'empleados' }} activos ya tienen usuario.</span>
+          }</div></div>
+
+      @if (rol() === 'ADMIN' && !f.idPersona.value) {
+        <div class="campo"><label for="nom" class="req">Nombre completo</label>
+          <div class="col"><input id="nom" class="control" formControlName="nombre" maxlength="250" />
+            <app-error-campo [control]="f.nombre" /></div></div>
+      }
+      <div class="campo"><label for="mail" class="req">Correo Electrónico</label>
+        <div class="col"><input id="mail" class="control" type="email" formControlName="correoElectronico" [maxlength]="lim.correo" />
+          <app-error-campo [control]="f.correoElectronico" /></div></div>
+
+      <div class="campo"><label for="usr" class="req">Usuario</label>
+        <div class="col"><input id="usr" class="control" formControlName="usuario" [maxlength]="lim.usuarioMax" autocomplete="off" />
+          <app-error-campo [control]="f.usuario" /></div></div>
+      @if (!editando()) {
+        <div class="campo"><label for="pwd" class="req">Contraseña</label>
+          <div class="col"><input id="pwd" class="control" type="password" formControlName="contrasena" [maxlength]="lim.contrasenaMax" autocomplete="new-password" />
+            <app-error-campo [control]="f.contrasena" /></div></div>
+      }
+    </div>
+
+    @if (errorFormulario()) { <div class="alerta-error" role="alert">{{ errorFormulario() }}</div> }
+
+    <div class="acciones">
+      <p class="nota-obligatorios">Campos obligatorios</p>
+      <button type="button" class="btn btn-negro" [disabled]="guardando()" (click)="dialogoFormulario.close()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : editando() ? 'Guardar' : 'Registrar' }}</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ======================= CAMBIAR CONTRASEÑA ======================= -->
+<dialog #dialogoContrasena class="tarjeta dialogo chico" aria-labelledby="titulo-contrasena" (cancel)="alCancelar($event)">
+  <form [formGroup]="formContrasena" (ngSubmit)="guardarContrasena()" novalidate>
+    <h2 id="titulo-contrasena">CAMBIAR CONTRASEÑA DE <b>{{ cambiandoContrasena()?.usuario }}</b></h2>
+
+    <div class="rejilla">
+      <div class="campo"><label for="npwd" class="req">Contraseña nueva</label>
+        <div class="col"><input id="npwd" class="control" type="password" autofocus formControlName="contrasena" [maxlength]="lim.contrasenaMax" autocomplete="new-password" />
+          <app-error-campo [control]="formContrasena.controls.contrasena" /></div></div>
+    </div>
+
+    @if (errorContrasena()) { <div class="alerta-error" role="alert">{{ errorContrasena() }}</div> }
+
+    <div class="acciones">
+      <button type="button" class="btn btn-negro" [disabled]="guardando()" (click)="dialogoContrasena.close()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
+    </div>
+  </form>
+</dialog>
+
+@if (exito(); as e) {
+  <app-modal-exito [titulo]="e.titulo" [mensaje]="e.mensaje" (aceptar)="exito.set(null)" />
+}

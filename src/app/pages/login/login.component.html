@@ -1,0 +1,103 @@
+<section class="login">
+  <!-- ===== Panel de marca ===== -->
+  <aside class="marca">
+    <div class="patron" aria-hidden="true"></div>
+    <div class="piramide" aria-hidden="true"></div>
+
+    <div class="marca-contenido">
+      <p class="saludo">Bienvenido a</p>
+      <p class="nombre">Banco Maya</p>
+      <p class="lema">Tu dinero, en buenas manos.</p>
+
+      <ul class="beneficios">
+        <li>
+          <span class="ico"><app-icono nombre="rayo" [tamano]="20" /></span>
+          <div><strong>Transferencias al instante</strong><span>Envía y recibe dinero con tu CLABE.</span></div>
+        </li>
+        <li>
+          <span class="ico"><app-icono nombre="tarjeta" [tamano]="20" /></span>
+          <div><strong>Control de tus tarjetas</strong><span>Actívalas, bloquéalas o cancélalas cuando quieras.</span></div>
+        </li>
+        <li>
+          <span class="ico"><app-icono nombre="escudo" [tamano]="20" /></span>
+          <div><strong>Acceso protegido</strong><span>Tu contraseña se guarda cifrada.</span></div>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- ===== Formulario ===== -->
+  <form class="tarjeta-login" [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+    <header>
+      <h1>Iniciar Sesión</h1>
+      <p>Ingresa con tu usuario o correo electrónico.</p>
+    </header>
+
+    <div class="grupo">
+      <label for="usuario">Usuario o correo electrónico</label>
+      <div class="entrada">
+        <app-icono class="ico-campo" nombre="persona" [tamano]="18" />
+        <input #campoUsuario id="usuario" formControlName="usuario" autocomplete="username"
+               [maxlength]="lim.login" placeholder="tu.usuario" />
+      </div>
+      <app-error-campo [control]="form.controls.usuario" mensaje="Escribe tu usuario o correo electrónico." />
+    </div>
+
+    <div class="grupo">
+      <label for="contrasena">Contraseña</label>
+      <div class="entrada">
+        <app-icono class="ico-campo" nombre="candado" [tamano]="18" />
+        <input id="contrasena" formControlName="contrasena" autocomplete="current-password"
+               [type]="verContrasena() ? 'text' : 'password'" [maxlength]="lim.contrasenaMax"
+               placeholder="••••••••" (keyup)="revisarMayus($event)" (keydown)="revisarMayus($event)"
+               (blur)="bloqMayus.set(false)" />
+        <button type="button" class="ojo" (click)="verContrasena.set(!verContrasena())"
+                [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                [attr.aria-pressed]="verContrasena()">
+          <app-icono [nombre]="verContrasena() ? 'ojo-cerrado' : 'ojo'" [tamano]="18" />
+        </button>
+      </div>
+      @if (bloqMayus()) {
+        <span class="aviso-mayus" role="status">Bloq Mayús está activado</span>
+      }
+      <app-error-campo [control]="form.controls.contrasena" mensaje="Escribe tu contraseña." />
+    </div>
+
+    <div class="opciones">
+      <label class="check">
+        <input type="checkbox" formControlName="mantenerSesion" />
+        Mantener la sesión
+      </label>
+      <button type="button" class="enlace" (click)="avisoRecuperar.set(!avisoRecuperar())">¿Olvidaste la contraseña?</button>
+    </div>
+
+    @if (avisoRecuperar()) {
+      <p class="nota">La recuperación de contraseña aún no está disponible. Acude a tu sucursal o contacta al administrador.</p>
+    }
+
+    <div aria-live="assertive">
+      @if (error(); as mensaje) {
+        <div class="alerta sacudir" role="alert">
+          <app-icono nombre="alerta" [tamano]="18" />
+          <span>{{ mensaje }}</span>
+        </div>
+      } @else if (sesionExpirada()) {
+        <div class="alerta info" role="status">
+          <app-icono nombre="candado" [tamano]="18" />
+          <span>Tu sesión expiró por seguridad. Vuelve a iniciar sesión.</span>
+        </div>
+      }
+    </div>
+
+    <button type="submit" class="btn-ingresar" [disabled]="cargando()" [attr.aria-busy]="cargando()">
+      @if (cargando()) {
+        <span class="spinner" aria-hidden="true"></span> Ingresando…
+      } @else {
+        Ingresar
+      }
+    </button>
+
+    <div class="separador"><span>¿Aún no tienes cuenta?</span></div>
+    <a class="btn-contorno" routerLink="/registro">Registrarse</a>
+  </form>
+</section>

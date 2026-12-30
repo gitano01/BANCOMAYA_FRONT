@@ -1,0 +1,98 @@
+.barra {
+  background: var(--verde);
+  height: 83px;
+}
+
+.barra-contenido {
+  height: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 70px 0 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cerrar {
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #fff;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.info-sesion {
+  max-width: 1280px;
+  margin: 12px auto 0;
+  padding: 0 32px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 48px;
+  font-size: 1.05rem;
+  font-weight: 500;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.modo-simulacion {
+  align-self: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #8a5a00;
+  background: #fff4d6;
+  border: 1px solid #f0d58a;
+  border-radius: 20px;
+  padding: 3px 10px;
+}
+
+main {
+  padding-bottom: 48px;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .cerrar {
+    padding: 12px 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .barra {
+    height: 64px;
+  }
+  .barra-contenido {
+    padding: 0 16px 0 8px;
+  }
+  .cerrar {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .info-sesion {
+    padding: 0 16px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 0.85rem;
+
+    > div {
+      align-items: flex-start;
+    }
+  }
+}
+
+/* Celular en horizontal: el encabezado no debe comerse la pantalla */
+@media (max-height: 480px) {
+  .barra {
+    height: 56px;
+  }
+}

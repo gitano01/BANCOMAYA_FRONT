@@ -1,0 +1,316 @@
+/* ============================================================
+   Banco Maya - estilos globales (basados en el mockup)
+   ============================================================ */
+:root {
+  --verde: #189f3e;
+  --verde-oscuro: #13812f;
+  --verde-claro: #70cf97;
+  --verde-borde: #7fd4a2;
+  --verde-tenue: #eaf7ef;
+  --negro: #000;
+  --gris-texto: #333;
+  --gris-borde: #dcdcdc;
+  --rojo: #c62828;
+  --radio: 10px;
+  --fuente: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--fuente);
+  color: var(--negro);
+  background: #fff;
+}
+
+h1 {
+  font-weight: 700;
+  margin: 0;
+}
+
+a {
+  color: var(--verde);
+}
+
+/* ---------- Contenedores ---------- */
+.contenedor {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.tarjeta {
+  border: 1.5px solid var(--gris-borde);
+  border-radius: 14px;
+  padding: 32px 40px;
+  background: #fff;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+  font-family: inherit;
+  font-size: 1.05rem;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 18px;
+  min-width: 108px;
+  cursor: pointer;
+  color: #fff;
+  background: var(--verde);
+  transition: background 0.15s, opacity 0.15s;
+
+  &:hover:not(:disabled) {
+    background: var(--verde-oscuro);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &.btn-negro {
+    background: var(--negro);
+    &:hover:not(:disabled) {
+      background: #333;
+    }
+  }
+
+  &.btn-chico {
+    font-size: 0.85rem;
+    padding: 2px 8px;
+    min-width: 0;
+    border-radius: 3px;
+  }
+
+  &.btn-bloque {
+    width: 100%;
+    padding: 10px;
+    font-size: 1.2rem;
+  }
+}
+
+/* ---------- Formularios ---------- */
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+
+  > label {
+    white-space: nowrap;
+  }
+
+  &.vertical {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    font-size: 1.15rem;
+  }
+}
+
+.control {
+  font-family: inherit;
+  font-size: 0.95rem;
+  width: 100%;
+  padding: 4px 8px;
+  min-height: 26px;
+  border: 1.5px solid var(--verde-borde);
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+
+  &:focus {
+    border-color: var(--verde);
+    box-shadow: 0 0 0 2px rgba(24, 159, 62, 0.15);
+  }
+
+  &.ng-invalid.ng-touched {
+    border-color: var(--rojo);
+  }
+}
+
+select.control {
+  appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23189f3e' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+
+.ayuda {
+  font-size: 0.65rem;
+  color: var(--gris-texto);
+  margin-top: 2px;
+}
+
+.error {
+  font-size: 0.72rem;
+  color: var(--rojo);
+  margin-top: 2px;
+}
+
+/* Etiqueta de campo obligatorio */
+.req::after {
+  content: ' *';
+  color: var(--rojo);
+}
+
+.nota-obligatorios {
+  font-size: 0.75rem;
+  color: var(--gris-texto);
+  margin: 0;
+
+  &::before {
+    content: '* ';
+    color: var(--rojo);
+  }
+}
+
+.alerta-error {
+  background: #fdecea;
+  color: var(--rojo);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--verde);
+  }
+}
+
+/* ---------- Tabla ---------- */
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+
+  th {
+    text-align: left;
+    background: var(--verde);
+    color: #fff;
+    font-weight: 600;
+    padding: 8px 10px;
+  }
+
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--gris-borde);
+  }
+
+  tbody tr:hover {
+    background: var(--verde-tenue);
+  }
+}
+
+.etiqueta-estatus {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--verde-tenue);
+  color: var(--verde-oscuro);
+
+  &.INACTIVO {
+    background: #f1f1f1;
+    color: #666;
+  }
+  &.BAJA,
+  &.BLOQUEADO {
+    background: #fdecea;
+    color: var(--rojo);
+  }
+}
+
+/* ============================================================
+   Responsivo. Cortes usados en todo el front:
+   - 900px: tablet de 10" en vertical y celular en horizontal
+   - 700px: celular (6 a 7")
+   La tablet en horizontal (1280px) usa la distribución de laptop con controles táctiles.
+   ============================================================ */
+@media (max-width: 900px), (pointer: coarse) {
+  .btn {
+    padding-top: 10px;
+    padding-bottom: 10px;
+
+    &.btn-chico {
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+  }
+
+  /* 16px: con menos, el iPhone hace zoom al tocar la caja */
+  .control {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Cada fila de la tabla pasa a ser una tarjeta; el título de la columna sale de data-titulo */
+  .tabla {
+    display: block;
+
+    thead {
+      display: none;
+    }
+
+    tbody {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    tr {
+      display: block;
+      border: 1.5px solid var(--gris-borde);
+      border-radius: 12px;
+      padding: 8px 16px;
+    }
+
+    td {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      justify-items: start;
+      gap: 10px;
+      padding: 8px 0;
+      overflow-wrap: anywhere;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &::before {
+        content: attr(data-titulo);
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .contenedor {
+    padding: 0 16px;
+  }
+
+  .tarjeta {
+    padding: 24px 20px;
+  }
+}
